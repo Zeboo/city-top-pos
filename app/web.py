@@ -231,8 +231,14 @@ def index():
     if BRAND == "Top City":
         return FileResponse(WEB_ROOT / "index.html")
     from fastapi.responses import HTMLResponse
-    page = (WEB_ROOT / "index.html").read_text(encoding="utf-8").replace("Top City POS", BRAND + " POS").replace("DECENT PIZZA LIVE", BRAND.upper()).replace("Decent Pizza Live Portal", BRAND + " Portal")
-    return HTMLResponse(page)
+    page = (WEB_ROOT / "index.html").read_text(encoding="utf-8").replace("Top City POS", BRAND + " POS").replace("DECENT PIZZA LIVE", BRAND.upper()).replace("Decent Pizza Live Portal", BRAND + " Portal").replace("TOP CITY", BRAND.upper()).replace("/resources/images/Gemini_Generated_Image_xnd8o2xnd8o2xnd8.jpg", "/resources/images/flavour-rush-logo.png")
+    theme = """
+    <style id="flavour-rush-theme">
+    :root{--red:#55e600;--red-dark:#22c000;--burgundy:#061006;--burgundy-2:#0b1b0a;--cream:#f5ffe9;--cream-2:#e7ffd1;--gold:#f5e600;--gold-soft:#f7f58c;--ink:#10170d;--muted:#64735d;--line:#b4e783;--shadow:0 10px 26px #07170720}
+    body{background:#edf8e6!important;color:#10170d!important}.login{background:radial-gradient(circle at 50% 0,#164519,#061006 68%)!important}.side{background:linear-gradient(180deg,#030603,#10230c)!important;border-right:1px solid #4ddb14!important}.nav.active,.nav:hover{background:#48d900!important;color:#071006!important}.logo{object-fit:contain!important;background:#030603;border:2px solid #a5f500!important;border-radius:50%!important;padding:2px!important}.main{background:linear-gradient(135deg,#f3faed,#e8f5dc)!important}.top h1,.value,.product-price{color:#197a16!important}.card,.panel,.row,.pos-cart,.pos-brand{border-color:#b4e783!important}.button.primary,button.primary{background:#23bd1b!important;border-color:#23bd1b!important;color:#061006!important;box-shadow:0 5px 12px #45d51d35!important}.pos-categories button.active,.pos-categories button:hover{background:#2acb16!important;color:#071006!important}.pos-categories button{border:1px solid #d8ed35!important}.management-category-heading{background:#081108!important}.management-category-heading span{color:#dbf52c!important}.product-card:hover{outline-color:#46d51c!important;border-color:#5ddd27!important;background:#f6ffe8!important}.add-round,.deal-add{background:#10230c!important;border-color:#d8f12c!important}.size-options .selected,.roles .active{background:#24bd1b!important;color:#051005!important}.deal-card{background:linear-gradient(145deg,#061106,#1a3911)!important;border:1px solid #b8ed13!important;color:#fff!important}.tabs{background:#e5f6d6!important}dialog{background:#f7ffef!important;color:#10170d!important;border-color:#b4e783!important}#receipt h2{color:#187b15!important}
+    </style>
+    """
+    return HTMLResponse(page.replace('</head>', theme + '</head>'))
 
 
 @app.get("/sw.js")

@@ -5,10 +5,16 @@ if not exist .venv-legacy\Scripts\python.exe (
   echo Python 3.9 legacy environment is required.
   exit /b 1
 )
-.venv-legacy\Scripts\python.exe -m PyInstaller --noconfirm --clean --distpath build-flavour-rush\dist --workpath build-flavour-rush\work top_city_flavour_rush_onefile.spec
+.venv-legacy\Scripts\python.exe -m PyInstaller --noconfirm --clean --distpath build-flavour-rush\pulao\dist --workpath build-flavour-rush\pulao\work top_city_flavour_rush_onefile.spec
 if errorlevel 1 exit /b 1
-if not exist build-flavour-rush\FlavourRushPOS mkdir build-flavour-rush\FlavourRushPOS
-copy /y build-flavour-rush\dist\FlavourRushPOSOffline.exe build-flavour-rush\FlavourRushPOS\FlavourRushPOSOffline.exe
+.venv-legacy\Scripts\python.exe -m PyInstaller --noconfirm --clean --distpath build-flavour-rush\fastfood\dist --workpath build-flavour-rush\fastfood\work top_city_flavour_rush_fastfood_onefile.spec
 if errorlevel 1 exit /b 1
-echo Branch application: build-flavour-rush\FlavourRushPOS\FlavourRushPOSOffline.exe
-echo Compile installer with installer\FlavourRushPOS.iss
+if not exist build-flavour-rush\pulao\app mkdir build-flavour-rush\pulao\app
+if not exist build-flavour-rush\fastfood\app mkdir build-flavour-rush\fastfood\app
+copy /y build-flavour-rush\pulao\dist\FlavourRushPulaoPOSOffline.exe build-flavour-rush\pulao\app\FlavourRushPulaoPOSOffline.exe
+if errorlevel 1 exit /b 1
+copy /y build-flavour-rush\fastfood\dist\FlavourRushFastFoodPOSOffline.exe build-flavour-rush\fastfood\app\FlavourRushFastFoodPOSOffline.exe
+if errorlevel 1 exit /b 1
+echo Pulao counter: build-flavour-rush\pulao\app\FlavourRushPulaoPOSOffline.exe
+echo Fast food counter: build-flavour-rush\fastfood\app\FlavourRushFastFoodPOSOffline.exe
+echo Compile both installer scripts in installer with Inno Setup 6.

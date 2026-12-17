@@ -2,10 +2,13 @@
 import os
 
 os.environ["TOP_CITY_BRAND"] = "Flavour Rush"
-os.environ["TOP_CITY_BRANCH_ID"] = "FlavourRush"
-os.environ["TOP_CITY_MENU_PROFILE"] = "rice"
-os.environ["TOP_CITY_UPDATE_PREFIX"] = "FlavourRushPOSOffline-"
-os.environ["TOP_CITY_UPDATE_MANIFEST_URL"] = "https://example.invalid/flavour-rush/update.json"
+COUNTER = os.getenv("FLAVOUR_RUSH_COUNTER", "pulao").strip().lower()
+if COUNTER not in {"pulao", "fastfood"}:
+    COUNTER = "pulao"
+os.environ["TOP_CITY_BRANCH_ID"] = "FlavourRush-" + COUNTER.title()
+os.environ["TOP_CITY_MENU_PROFILE"] = COUNTER
+os.environ["TOP_CITY_UPDATE_PREFIX"] = "FlavourRush-" + COUNTER.title() + "-"
+os.environ["TOP_CITY_UPDATE_MANIFEST_URL"] = "https://example.invalid/flavour-rush/" + COUNTER + "/update.json"
 
 from app.offline_web_client_legacy import *  # noqa: F401,F403,E402
 
@@ -15,11 +18,11 @@ if __name__ == "__main__":
     from PySide2.QtWidgets import QApplication
 
     LOCAL_ROOT.mkdir(parents=True, exist_ok=True)
-    logging.basicConfig(filename=str(LOCAL_ROOT / "FlavourRushPOSOffline.log"), level=logging.INFO,
+    logging.basicConfig(filename=str(LOCAL_ROOT / ("FlavourRush-" + COUNTER.title() + ".log")), level=logging.INFO,
                         format="%(asctime)s %(levelname)s %(message)s")
     qt_app = QApplication(sys.argv)
     qt_app.setApplicationName("Flavour Rush POS Offline")
-    qt_app.setOrganizationName("FlavourRush")
+    qt_app.setOrganizationName("FlavourRush-" + COUNTER.title())
     qt_app.setWindowIcon(QIcon(str(APP_ICON)))
     qt_app.setStyle("Fusion")
     window = OfflineWindow()
