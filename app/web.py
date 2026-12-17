@@ -39,7 +39,9 @@ from app.services.business_service import (business_date_for, business_status, e
 from app.services.pos_service import BUSINESS_ZONE
 
 WEB_ROOT = Path(__file__).resolve().parent / "web"
-app = FastAPI(title="Top City POS", version="1.0.0")
+BRAND = os.getenv("TOP_CITY_BRAND", "Top City")
+MENU_PROFILE = os.getenv("TOP_CITY_MENU_PROFILE", "fastfood").strip().lower()
+app = FastAPI(title=BRAND + " POS", version="1.0.0")
 app.mount("/static", StaticFiles(directory=WEB_ROOT), name="static")
 app.mount("/resources", StaticFiles(directory=WEB_ROOT.parent / "resources"), name="resources")
 app.add_middleware(SessionMiddleware, secret_key=os.getenv("SESSION_SECRET") or secrets.token_urlsafe(48), max_age=60 * 60 * 24 * 7)
@@ -206,7 +208,7 @@ def startup():
     session = SessionLocal()
     try:
         seed_users(session)
-        seed_demo_menu(session)
+        seed_demo_menu(session, MENU_PROFILE)
     finally:
         session.close()
     start_sync_worker()
@@ -226,7 +228,11 @@ def get_business_status():
 
 @app.get("/")
 def index():
-    return FileResponse(WEB_ROOT / "index.html")
+    if BRAND == "Top City":
+        return FileResponse(WEB_ROOT / "index.html")
+    from fastapi.responses import HTMLResponse
+    page = (WEB_ROOT / "index.html").read_text(encoding="utf-8").replace("Top City POS", BRAND + " POS").replace("DECENT PIZZA LIVE", BRAND.upper()).replace("Decent Pizza Live Portal", BRAND + " Portal")
+    return HTMLResponse(page)
 
 
 @app.get("/sw.js")

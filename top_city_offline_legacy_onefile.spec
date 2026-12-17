@@ -24,7 +24,7 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name="TopCityPOSOffline",
+    name="FlavourRushPOSOffline",
     debug=False,
     strip=False,
     upx=False,

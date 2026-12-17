@@ -14,14 +14,18 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-LOCAL_ROOT = Path(os.getenv("LOCALAPPDATA") or Path.home() / "AppData" / "Local") / "TopCity" / "OfflinePOS"
+BRAND = os.getenv("TOP_CITY_BRAND", "Top City")
+BRANCH_ID = os.getenv("TOP_CITY_BRANCH_ID", "TopCity")
+UPDATE_PREFIX = os.getenv("TOP_CITY_UPDATE_PREFIX", "TopCityPOSOffline-")
+LOCAL_ROOT = Path(os.getenv("LOCALAPPDATA") or Path.home() / "AppData" / "Local") / BRANCH_ID / "OfflinePOS"
 DATA_ROOT = LOCAL_ROOT / "data"
 DATA_ROOT.mkdir(parents=True, exist_ok=True)
 os.environ["TOP_CITY_DATA_DIR"] = str(DATA_ROOT)
 os.environ["DATABASE_URL"] = "sqlite+pysqlite:///" + (DATA_ROOT / "top_city.db").as_posix()
 os.environ.setdefault("SESSION_SECRET", "top-city-offline-local-session")
 os.environ["TOP_CITY_OFFLINE_MODE"] = "1"
-os.environ.setdefault("TOP_CITY_SYNC_URL", "https://city-top-pos-production.up.railway.app")
+if BRANCH_ID == "TopCity":
+    os.environ.setdefault("TOP_CITY_SYNC_URL", "https://city-top-pos-production.up.railway.app")
 
 import uvicorn  # noqa: E402
 from app.web import app as web_app  # noqa: E402
@@ -46,7 +50,7 @@ def clean_stale_update_packages():
     """Remove superseded downloads without touching logs, scripts, or POS data."""
     UPDATE_ROOT.mkdir(parents=True, exist_ok=True)
     root = UPDATE_ROOT.resolve()
-    for candidate in UPDATE_ROOT.glob("TopCityPOSOffline-*"):
+    for candidate in UPDATE_ROOT.glob(UPDATE_PREFIX + "*"):
         try:
             resolved = candidate.resolve()
             if resolved.parent != root:
@@ -82,7 +86,7 @@ def available_port():
 class OfflineWindow(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Top City POS - Complete Offline")
+        self.setWindowTitle(BRAND + " POS - Complete Offline")
         self.setWindowIcon(QIcon(str(APP_ICON)))
         self.resize(1440, 900)
         self.setMinimumSize(900, 620)
@@ -105,7 +109,7 @@ class OfflineWindow(QMainWindow):
             "QStatusBar{background:#fff;color:#291112;border-top:1px solid #e7ddd4;}"
             "QStatusBar::item{border:0;}"
         )
-        sync_label = QLabel("Online sync ready - all orders synchronized", self)
+        sync_label = QLabel("Online sync ready - all orders synchronized" if os.getenv("TOP_CITY_SYNC_URL") else "Offline mode - online sync not configured", self)
         sync_label.setStyleSheet(
             "QLabel{background:#28734f;color:#fff;font-size:11px;font-weight:700;"
             "padding:6px 14px;border-radius:16px 0 0 0;}"
@@ -230,7 +234,7 @@ class OfflineWindow(QMainWindow):
                     or package_format not in {"exe", "zip"}):
                 raise ValueError("The update manifest is invalid")
             clean_stale_update_packages()
-            update_file = UPDATE_ROOT / ("TopCityPOSOffline-" + new_version + "." + package_format)
+            update_file = UPDATE_ROOT / (UPDATE_PREFIX + new_version + "." + package_format)
             digest = hashlib.sha256()
             download_request = urllib.request.Request(download_url, headers={"User-Agent": "TopCityPOS/" + APP_VERSION})
             try:
@@ -249,7 +253,7 @@ class OfflineWindow(QMainWindow):
                 raise ValueError("Downloaded update failed its security check")
             ready_path = update_file
             if package_format == "zip":
-                ready_path = UPDATE_ROOT / ("TopCityPOSOffline-" + new_version)
+                ready_path = UPDATE_ROOT / (UPDATE_PREFIX + new_version)
                 ready_path.mkdir(parents=True, exist_ok=True)
                 with zipfile.ZipFile(str(update_file)) as archive:
                     root = ready_path.resolve()
@@ -962,8 +966,8 @@ if __name__ == "__main__":
     logging.basicConfig(filename=str(LOCAL_ROOT / "TopCityPOSOffline.log"), level=logging.INFO,
                         format="%(asctime)s %(levelname)s %(message)s")
     qt_app = QApplication(sys.argv)
-    qt_app.setApplicationName("Top City POS Offline")
-    qt_app.setOrganizationName("TopCity")
+    qt_app.setApplicationName(BRAND + " POS Offline")
+    qt_app.setOrganizationName(BRANCH_ID)
     qt_app.setWindowIcon(QIcon(str(APP_ICON)))
     qt_app.setStyle("Fusion")
     window = OfflineWindow()

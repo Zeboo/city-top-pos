@@ -82,15 +82,17 @@ def business_period_bounds(period: str, selected_date: date | None = None) -> tu
             local_end.astimezone(timezone.utc).replace(tzinfo=None))
 
 
-def seed_demo_menu(session: Session) -> None:
+def seed_demo_menu(session: Session, menu_profile: str | None = None) -> None:
     """Create a useful starter menu once; all records remain editable in SQLite."""
+    menu_profile = (menu_profile or __import__("os").getenv("TOP_CITY_MENU_PROFILE", "fastfood")).strip().lower()
     categories = {category.name: category for category in session.scalars(select(Category))}
     # Preserve installations that used the earlier generic Drinks category,
     # while presenting a clear, dedicated Cold Drinks tab going forward.
     if "Cold Drinks" not in categories and "Drinks" in categories:
         categories["Drinks"].name = "Cold Drinks"
         categories["Cold Drinks"] = categories.pop("Drinks")
-    category_names = ("Pizza", "Fries", "Cold Drinks", "Burgers", "Shawarma", "Roll Paratha", "Starters", "Wrap", "Pasta", "Sandwiches", "Deals")
+    category_names = (("Rice", "Biryani", "Pulao", "Cold Drinks", "Deals") if menu_profile == "rice"
+                      else ("Pizza", "Fries", "Cold Drinks", "Burgers", "Shawarma", "Roll Paratha", "Starters", "Wrap", "Pasta", "Sandwiches", "Deals"))
     for name in category_names:
         if name not in categories:
             categories[name] = Category(name=name, display_order=len(categories))
@@ -98,7 +100,7 @@ def seed_demo_menu(session: Session) -> None:
     session.flush()
     category_order = {"Pizza": 0, "Fries": 2, "Cold Drinks": 3, "Burgers": 4, "Shawarma": 5,
                       "Roll Paratha": 6, "Starters": 7, "Wrap": 8, "Pasta": 9,
-                      "Sandwiches": 10, "Deals": 11}
+                      "Sandwiches": 10, "Deals": 11, "Rice": 0, "Biryani": 1, "Pulao": 2}
     for name, order in category_order.items():
         if name in categories:
             categories[name].display_order = order
@@ -107,7 +109,10 @@ def seed_demo_menu(session: Session) -> None:
         legacy = categories.get(legacy_name)
         if legacy:
             legacy.is_active = False
-    menu = [
+    menu = ([
+        ("Chicken Biryani", "Biryani", (0,)), ("Beef Biryani", "Biryani", (0,)),
+        ("Chicken Pulao", "Pulao", (0,)), ("Beef Pulao", "Pulao", (0,)),
+    ] if menu_profile == "rice" else [
         ("Tikka Pizza", "Pizza", (650, 1100, 1500, 1980)), ("Fajita Pizza", "Pizza", (650, 1100, 1500, 1980)),
         ("Kabab Pizza", "Pizza", (700, 1150, 1600, 2100)), ("Cheese Lover", "Pizza", (700, 1150, 1600, 2100)),
         ("Hot & Spicy Pizza", "Pizza", (650, 1100, 1500, 1980)), ("BBQ Pizza", "Pizza", (650, 1100, 1500, 1980)),
@@ -126,7 +131,7 @@ def seed_demo_menu(session: Session) -> None:
         ("Next Cola", "Cold Drinks", (70, 110, 170, 230, 300)),
         ("Fizzup", "Cold Drinks", (70, 110, 170, 230, 300)),
         ("Club Sandwich", "Sandwiches", (220,)), ("Tikka Sandwich", "Sandwiches", (240,)), ("Grill Cheese Sandwich", "Sandwiches", (300,)),
-    ]
+    ])
     existing_products = {product.name: product for product in session.scalars(select(Product))}
     for name, category, prices in menu:
         product = existing_products.get(name)
@@ -155,7 +160,7 @@ def seed_demo_menu(session: Session) -> None:
         obsolete = existing_products.get(obsolete_name)
         if obsolete:
             obsolete.is_available = False
-    deals = [
+    deals = ([] if menu_profile == "rice" else [
         ("Deal 1", "1 Zinger Burger, 3 Crispy Wings, 1 Liter Drink", 580),
         ("Deal 2", "2 Zinger Burgers, 3 Crispy Wings, 1 Liter Drink", 980),
         ("Deal 3", "1 Small Pizza, 1 Zinger Burger, Fries & 1 Liter Drink", 1300),
@@ -180,8 +185,13 @@ def seed_demo_menu(session: Session) -> None:
         ("Deal 22", "1 Medium Pizza, 1 Plain Fries, 1 Liter Drink", 1350),
         ("Deal 23", "1 Medium Crown Crust Pizza, 1 Red Pasta, 1 Liter Drink", 1900),
         ("Deal 24", "1 Large Crown Crust Pizza, 1 Special Red Pasta, 1 Decent Special Wrap, 1.5 Liter Drink", 2900),
-    ]
+    ])
     existing_deals = {deal.name: deal for deal in session.scalars(select(Deal))}
+    if menu_profile == "rice":
+        for deal in existing_deals.values():
+            deal.is_active = False
+        for product in session.scalars(select(Product).where(Product.category_id == categories["Deals"].id)):
+            product.is_available = False
     for name, description, price in deals:
         if name in existing_deals:
             deal = existing_deals[name]
