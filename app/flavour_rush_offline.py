@@ -12,6 +12,8 @@ os.environ["TOP_CITY_UPDATE_MANIFEST_URL"] = "https://example.invalid/flavour-ru
 
 from app.offline_web_client_legacy import *  # noqa: F401,F403,E402
 
+APP_ICON = Path(__file__).resolve().parent / "resources" / "flavour_rush.ico"
+
 if __name__ == "__main__":
     import sys
     from PySide2.QtGui import QIcon

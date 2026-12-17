@@ -232,6 +232,7 @@ def index():
         return FileResponse(WEB_ROOT / "index.html")
     from fastapi.responses import HTMLResponse
     page = (WEB_ROOT / "index.html").read_text(encoding="utf-8").replace("Top City POS", BRAND + " POS").replace("DECENT PIZZA LIVE", BRAND.upper()).replace("Decent Pizza Live Portal", BRAND + " Portal").replace("TOP CITY", BRAND.upper()).replace("/resources/images/Gemini_Generated_Image_xnd8o2xnd8o2xnd8.jpg", "/resources/images/flavour-rush-logo.png")
+    page = page.replace('alt="Top City"', 'alt="Flavour Rush"')
     theme = """
     <style id="flavour-rush-theme">
     :root{--red:#55e600;--red-dark:#22c000;--burgundy:#061006;--burgundy-2:#0b1b0a;--cream:#f5ffe9;--cream-2:#e7ffd1;--gold:#f5e600;--gold-soft:#f7f58c;--ink:#10170d;--muted:#64735d;--line:#b4e783;--shadow:0 10px 26px #07170720}

@@ -11,7 +11,7 @@ DefaultGroupName=Flavour Rush Fast Food
 DisableProgramGroupPage=yes
 OutputDir={#OutputDirectory}
 OutputBaseFilename=FlavourRush-FastFood-Setup
-SetupIconFile=..\app\resources\top_city_pos.ico
+SetupIconFile=..\app\resources\flavour_rush.ico
 UninstallDisplayIcon={app}\FlavourRushFastFoodPOSOffline.exe
 Compression=lzma2/ultra64
 SolidCompression=yes
@@ -21,7 +21,7 @@ WizardStyle=modern
 [Files]
 Source: "{#BuildSource}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 [Icons]
-Name: "{autodesktop}\Flavour Rush Fast Food"; Filename: "{app}\FlavourRushFastFoodPOSOffline.exe"
-Name: "{autoprograms}\Flavour Rush Fast Food"; Filename: "{app}\FlavourRushFastFoodPOSOffline.exe"
+Name: "{autodesktop}\Flavour Rush Fast Food"; Filename: "{app}\FlavourRushFastFoodPOSOffline.exe"; IconFilename: "{app}\FlavourRushFastFoodPOSOffline.exe"
+Name: "{autoprograms}\Flavour Rush Fast Food"; Filename: "{app}\FlavourRushFastFoodPOSOffline.exe"; IconFilename: "{app}\FlavourRushFastFoodPOSOffline.exe"
 [Run]
 Filename: "{app}\FlavourRushFastFoodPOSOffline.exe"; Description: "Launch Flavour Rush Fast Food POS"; Flags: nowait postinstall skipifsilent
